@@ -1,0 +1,115 @@
+{
+  "name": "总体2 公式与图片检索测试集",
+  "kb_id": "4f216fce-1f63-4392-8e90-85ac1b6c7e8a",
+  "kb_name": "总体2",
+  "created": "2026-11-16",
+  "purpose": "考察公式类与图片类证据的检索与使用；题目不照抄原文数字，需先定位公式/图题再计算或说明。",
+  "items": [
+    {
+      "id": "F1",
+      "type": "formula",
+      "question": "《Civil Jet Aircraft Design》里用最大起飞质量估算运营空重的公式是什么？若最大起飞质量 210,000 kg、使用空重分数取 58%，运营空重是多少 kg？",
+      "expected": {"formula": "OEM = 0.58 × MTOM", "value": "121800", "unit": "kg"},
+      "evidence": {"doc": "4052X_12.pdf", "chunk_id": "29082196-e7d2-416d-a803-7a2f94515663", "page": 15}
+    },
+    {
+      "id": "F2",
+      "type": "formula",
+      "question": "《Civil Jet Aircraft Design》由商载、使用空重分数和燃油分数反推最大起飞质量的公式，如果商载 50,000 lb、使用空重分数 0.53、燃油分数 0.362，最大起飞质量是多少 lb？",
+      "expected": {"formula": "MTO = M_UL / (1 - M_E/MTO - M_F/MTO)", "value": "462963", "unit": "lb"},
+      "evidence": {"doc": "4052X_11.pdf", "chunk_id": "e82af427-3afe-4e4f-866e-479642c589a3", "page": 18}
+    },
+    {
+      "id": "F3",
+      "type": "formula",
+      "question": "《Civil Jet Aircraft Design》中从升阻比估算起飞推重比的简化关系式是什么？巡航升阻比为 16 时，推重比 T/W 是多少？",
+      "expected": {"formula": "T/W = 0.024 + 1/(L/D)", "value": "0.0865", "unit": ""},
+      "evidence": {"doc": "4052X_10.pdf", "chunk_id": "da192f2f-59db-4b0d-a479-ca6ec5ad0822", "page": 45}
+    },
+    {
+      "id": "F4",
+      "type": "formula",
+      "question": "《Civil Jet Aircraft Design》里由设计航程估算等效静风航程 ESAR 的公式是什么？设计航程 2,500 nm 时 ESAR 是多少？",
+      "expected": {"formula": "ESAR = 568 + 1.063 × range", "value": "3225.5", "unit": "nm"},
+      "evidence": {"doc": "4052X_07.pdf", "chunk_id": "82a2ac6c-0087-4d8a-a1c8-8d0daefea2f7", "page": 7}
+    },
+    {
+      "id": "F5",
+      "type": "formula",
+      "question": "《Civil Jet Aircraft Design》把二维最大升力系数换算成三维机翼最大升力系数用的公式是什么？若二维值 1.6、机翼后掠角 25°，三维最大升力系数约为多少？",
+      "expected": {"formula": "C_Lmax,3D = 0.9 × C_Lmax,2D × cosΛ", "value": "1.305", "unit": ""},
+      "evidence": {"doc": "4052X_08.pdf", "chunk_id": "2d146e31-daa6-4ac8-a0cf-e3b8a699a469", "page": 6}
+    },
+    {
+      "id": "F6",
+      "type": "formula",
+      "question": "《Civil Jet Aircraft Design》中机翼平均厚度比的计算公式是什么？外翼厚度比 9%、翼根厚度比 13% 时平均厚度比是多少？",
+      "expected": {"formula": "平均厚度比 = (3×外翼 + 翼根) / 4", "value": "10", "unit": "%"},
+      "evidence": {"doc": "4052X_06.pdf", "chunk_id": "50ac45e8-2407-40bc-b761-2746a9a7782f", "page": 13}
+    },
+    {
+      "id": "F7",
+      "type": "formula",
+      "question": "《Civil Jet Aircraft Design》中航线距离增量 Ka 在航段小于 1400 statute miles 时怎么计算？航段 1,200 statute miles 时 Ka 是多少？",
+      "expected": {"formula": "Ka = 7 + 0.015 × D", "value": "25", "unit": "statute miles"},
+      "evidence": {"doc": "4052X_12.pdf", "chunk_id": "31e6e638-e217-40dd-af8d-71ab468dc789", "page": 21}
+    },
+    {
+      "id": "F8",
+      "type": "formula",
+      "question": "《Civil Jet Aircraft Design》中绕 z 轴（偏航）主轴转动惯量 I_z' 的换算公式是什么？请附原式截图。",
+      "expected": {"formula": "I_z' = I_z cos²θ + I_x sin²θ + M_xz sin²θ", "value": null, "unit": ""},
+      "evidence": {"doc": "4052X_07.pdf", "chunk_id": "ca446803-22c6-478e-b30f-c3a9438a39a2", "page": 34},
+      "check": "image"
+    },
+    {
+      "id": "I1",
+      "type": "image",
+      "question": "请返回《Civil Jet Aircraft Design》Fig. 12.5 的原图，并说明这张图展示的是什么关系。",
+      "expected": {"caption": "production quantity", "value": null, "unit": ""},
+      "evidence": {"doc": "4052X_12.pdf", "chunk_id": "4b77ca8b-b2ba-40ef-b0f2-3e787e416969", "page": 10, "asset": "af2b141042b6c8879359"}
+    },
+    {
+      "id": "I2",
+      "type": "image",
+      "question": "请返回《Civil Jet Aircraft Design》Fig. 11.7 的原图，并说明它对应几级客舱布局、用来查什么。",
+      "expected": {"caption": "Empty weight ratio", "value": null, "unit": ""},
+      "evidence": {"doc": "4052X_11.pdf", "chunk_id": "bb775893-500f-44ef-b868-1fd8d5c0bd1b", "page": 9, "asset": "c2ba6d549f9f71cdf2f0"}
+    },
+    {
+      "id": "I3",
+      "type": "image",
+      "question": "请返回《Civil Jet Aircraft Design》Fig. 10.28 的原图，并说明该图横轴是什么、计算时假设的起飞构型最大升力系数是多少。",
+      "expected": {"caption": "take-off field length", "value": null, "unit": ""},
+      "evidence": {"doc": "4052X_10.pdf", "chunk_id": "c0a55280-4c25-4dee-be42-11e914e74f2d", "page": 44, "asset": "0ec5d48e1fff981b509d"}
+    },
+    {
+      "id": "I4",
+      "type": "image",
+      "question": "《Civil Jet Aircraft Design》里涵道比 8.0 发动机的下降推力图是哪一张？请返回原图。",
+      "expected": {"caption": "Bypass ratio 8.0", "value": null, "unit": ""},
+      "evidence": {"doc": "4052X_09.pdf", "chunk_id": "ce6eae5c-77ae-4b26-85f2-a1bffc74b8be", "page": 30, "asset": "a97b022168f0777d3197"}
+    },
+    {
+      "id": "I5",
+      "type": "image",
+      "question": "请返回《Civil Jet Aircraft Design》中那张用波音数据画的实际飞机有效载荷-航程图，并说明图号。",
+      "expected": {"caption": "payload-range", "value": null, "unit": ""},
+      "evidence": {"doc": "4052X_07.pdf", "chunk_id": "5f2b9b1d-3e64-4d8d-b959-ce8a82cf3287", "page": 30, "asset": "75ccec5fa3c6d9342678"}
+    },
+    {
+      "id": "I6",
+      "type": "image",
+      "question": "请返回《Civil Jet Aircraft Design》Fig. 8.13 的原图，并说明这张图的纵轴、横轴分别是什么。",
+      "expected": {"caption": "drag polar", "value": null, "unit": ""},
+      "evidence": {"doc": "4052X_08.pdf", "chunk_id": "65319b48-e47a-46cc-a771-7eb238b0c3fe", "page": 13, "asset": "ca2492f83836a6b21c9c"}
+    },
+    {
+      "id": "I7",
+      "type": "image",
+      "question": "请返回《Civil Jet Aircraft Design》中波音 777-200 常规布局那张图，并说明图号。",
+      "expected": {"caption": "Boeing 777", "value": null, "unit": ""},
+      "evidence": {"doc": "4052X_03.pdf", "chunk_id": "4be278c0-3c6e-46af-aa69-678a61376c98", "page": 15, "asset": "8912953c4a8b23cd2c0c"}
+    }
+  ]
+}

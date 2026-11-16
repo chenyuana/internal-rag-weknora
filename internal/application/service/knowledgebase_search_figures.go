@@ -90,8 +90,8 @@ func (s *knowledgeBaseService) findFigureEvidence(ctx context.Context, kbs []*ty
 			}
 			candidates = append(candidates, rows...)
 		}
-		caption, companion := selectFigureEvidence(candidates, number)
-		for _, chunk := range []*types.Chunk{caption, companion} {
+		captions, companion := selectFigureEvidence(candidates, number)
+		for _, chunk := range append(captions, companion) {
 			if chunk != nil {
 				evidence = append(evidence, &types.IndexWithScore{
 					ChunkID: chunk.ID, KnowledgeID: chunk.KnowledgeID,
@@ -103,26 +103,42 @@ func (s *knowledgeBaseService) findFigureEvidence(ctx context.Context, kbs []*ty
 	return evidence
 }
 
-func selectFigureEvidence(candidates []*types.Chunk, number string) (caption, companion *types.Chunk) {
+// maxFigureCaptions caps how many parts of one figure are carried as evidence.
+const maxFigureCaptions = 4
+
+// selectFigureEvidence returns the captioned parts of the requested figure and,
+// when the caption's page continues into the next chunk, that prose chunk.
+//
+// A figure number answering to several captions is normal inside one document:
+// a figure may be split into parts (Fig. 9.20(a)-(d)) or drawn for two
+// conditions (Fig. 10.28 at C_Lmax 1.75 and 2.00). Those are one figure family,
+// so every part is kept. A number that appears in more than one document is
+// genuinely ambiguous and leaves the ordinary ranking in place.
+func selectFigureEvidence(candidates []*types.Chunk, number string) (captions []*types.Chunk, companion *types.Chunk) {
+	seen := make(map[string]bool, len(candidates))
 	for _, chunk := range candidates {
-		if captionFigureNumber(chunk) != number || !hasFigureAsset(chunk) {
+		if captionFigureNumber(chunk) != number || !hasFigureAsset(chunk) || seen[chunk.ID] {
 			continue
 		}
-		if caption != nil && chunk.ID != caption.ID {
+		seen[chunk.ID] = true
+		if len(captions) > 0 && chunk.KnowledgeID != captions[0].KnowledgeID {
 			return nil, nil
 		}
-		caption = chunk
+		captions = append(captions, chunk)
 	}
-	if caption == nil {
+	if len(captions) == 0 {
 		return nil, nil
 	}
-	page := figureChunkPage(caption, "page_end")
+	if len(captions) > maxFigureCaptions {
+		captions = captions[:maxFigureCaptions]
+	}
+	page := figureChunkPage(captions[0], "page_end")
 	for _, chunk := range candidates {
-		if page > 0 && chunk.KnowledgeID == caption.KnowledgeID &&
-			chunk.ChunkIndex == caption.ChunkIndex+1 && figureChunkPage(chunk, "page_start") == page &&
+		if page > 0 && chunk.KnowledgeID == captions[0].KnowledgeID &&
+			chunk.ChunkIndex == captions[0].ChunkIndex+1 && figureChunkPage(chunk, "page_start") == page &&
 			(captionFigureNumber(chunk) == "" || !hasFigureAsset(chunk)) {
-			return caption, chunk
+			return captions, chunk
 		}
 	}
-	return caption, nil
+	return captions, nil
 }
