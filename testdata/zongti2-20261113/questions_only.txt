@@ -1,0 +1,14 @@
+教材所说的“最后十年”里，世界实际 GNP 和定期航班客运量各增长多快？客运量年增速比 GNP 高多少个百分点？
+基准构型还在完善，团队能等构型冻结后再做参数敏感性研究吗？教材如何安排这两项工作？
+比较双机身与三机身客机时，教材用哪幅图展示三机身布局？为什么采用这种方案后，翼外侧机身仍有价值？
+做客舱布置时，舱等座位分配影响哪两个几何决策？紧急情况下，适航方面还要兼顾什么？
+如果民机初设要缩短场长，为什么不能只改机翼面积就定案？结合翼面布局和初始尺寸估算章节说明。
+团队打算把粗估的起飞重量直接写进最终机型规格报告。教材对重量估计成熟度和报告内容分别有什么要求？
+Which wing geometry choices does Civil Jet Aircraft Design list when defining the wing envelope, and which chapter discusses the lift and drag characteristics of flaps?
+Who co-published Civil Jet Aircraft Design in North America, and what section of the book would you consult first for passenger cabin layout?
+如果已经选定支线客机系列的基本载客量，为什么还要在初始规格之外研究其他载荷和航程组合？请结合教材的支线客机案例回答。
+按王适存教材的比较表，第一代到第三代直升机的空重／总重和全机振动水平各怎么变？
+《飞机设计手册》第19册把旋翼、尾桨、机身数学模型列在什么上级小节下？各从哪一书内页开始？
+教材的 300 座和 600 座飞机经济性案例中，双方都生产 1000 架时，600 座设计的直接运营成本相对低多少？这个百分比能直接用于不同生产规模吗？
+用教材中的历史客运增速，给出某机场下一年度定期航班客运量的准确值。
+某航空公司在两架候选支线客机之间招标，仅凭书里的支线机设计案例能判定哪架会中标吗？

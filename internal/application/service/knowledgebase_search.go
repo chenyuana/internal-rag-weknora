@@ -273,9 +273,14 @@ func (s *knowledgeBaseService) hybridSearch(ctx context.Context,
 		return nil, err
 	}
 
+	var figureEvidence []*types.IndexWithScore
+	if recallNamedDocuments {
+		figureEvidence = s.findFigureEvidence(ctx, kbs, params)
+	}
+
 	// Separate and fuse retrieval results.
 	vectorResults, keywordResults := classifyRetrievalResults(ctx, retrieveResults)
-	if len(vectorResults) == 0 && len(keywordResults) == 0 {
+	if len(vectorResults) == 0 && len(keywordResults) == 0 && len(figureEvidence) == 0 {
 		logger.Info(ctx, "No search results found")
 		return nil, nil
 	}
@@ -310,6 +315,10 @@ func (s *knowledgeBaseService) hybridSearch(ctx context.Context,
 		deduplicatedChunks = s.pinNamedDocuments(ctx, deduplicatedChunks, kbs, params)
 	}
 
+	if len(figureEvidence) > 0 {
+		deduplicatedChunks = promoteNamedChunks(figureEvidence, deduplicatedChunks)
+	}
+
 	// Truncate to the primary-match cap. MatchCount is guaranteed positive by
 	// the normalization at the top of this function; the slice bound below
 	// depends on that.
@@ -317,7 +326,15 @@ func (s *knowledgeBaseService) hybridSearch(ctx context.Context,
 		deduplicatedChunks = deduplicatedChunks[:params.MatchCount]
 	}
 
-	return s.processSearchResults(ctx, deduplicatedChunks, params.SkipContextEnrichment)
+	results, err := s.processSearchResults(ctx, deduplicatedChunks, params.SkipContextEnrichment)
+	for _, evidence := range figureEvidence {
+		for _, result := range results {
+			if result.ID == evidence.ChunkID {
+				result.ExactFigureEvidence = true
+			}
+		}
+	}
+	return results, err
 }
 
 // normalizedMatchCount resolves the effective primary-match cap for a search.

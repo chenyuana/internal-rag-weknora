@@ -225,7 +225,7 @@ func (p *PluginRerank) OnEvent(ctx context.Context,
 	}
 
 	final := applyMMR(ctx, reranked, chatManage, min(len(reranked), max(1, chatManage.RerankTopK)), 0.7)
-	chatManage.RerankResult = final
+	chatManage.RerankResult = retainFigureEvidence(chatManage.SearchResult, final, max(1, chatManage.RerankTopK))
 
 	// Log composite top scores and MMR selection summary
 	topN := min(3, len(reranked))
@@ -716,4 +716,28 @@ func logRerankInputScoreSample(ctx context.Context, results []*types.SearchResul
 			"truncated": len(results) - limit,
 		})
 	}
+}
+
+func retainFigureEvidence(candidates, ranked []*types.SearchResult, limit int) []*types.SearchResult {
+	seen := make(map[string]bool)
+	var results []*types.SearchResult
+	for _, candidate := range candidates {
+		if len(results) < limit && candidate.ExactFigureEvidence && !seen[candidate.ID] {
+			results = append(results, candidate)
+			seen[candidate.ID] = true
+		}
+	}
+	if len(results) == 0 {
+		return ranked
+	}
+	for _, result := range ranked {
+		if len(results) >= limit {
+			break
+		}
+		if !seen[result.ID] {
+			results = append(results, result)
+			seen[result.ID] = true
+		}
+	}
+	return results
 }
