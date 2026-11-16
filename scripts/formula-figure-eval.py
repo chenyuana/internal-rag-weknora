@@ -23,6 +23,7 @@ parser.add_argument("--base", default="http://127.0.0.1:18081/api/v1")
 parser.add_argument("--set", dest="testset", default="testdata/zongti2-20261113/formula-figure-set/testset.json")
 parser.add_argument("--out", dest="out", default="testdata/zongti2-20261113/formula-figure-set/results")
 parser.add_argument("--only", default="")
+parser.add_argument("--cross-language", action="store_true", help="set cross_language_search=true on the request")
 args = parser.parse_args()
 
 BASE = args.base
@@ -89,7 +90,8 @@ def check(item, answer, refs):
 
 def run(item):
     started = time.monotonic()
-    record = {"id": item["id"], "type": item["type"], "question": item["question"], "base": BASE}
+    record = {"id": item["id"], "type": item["type"], "question": item["question"], "base": BASE,
+              "cross_language": args.cross_language}
     try:
         sid = req("POST", "/sessions", {"title": f"formula-figure-{item['id']}"})["data"]["id"]
         body = {
@@ -98,6 +100,7 @@ def run(item):
             "summary_model_id": summary_model,
             "mentioned_items": [{"id": KB, "name": spec["kb_name"], "type": "kb", "kb_type": "document"}],
             "channel": "web",
+            "cross_language_search": args.cross_language,
         }
         r = urllib.request.Request(BASE + "/knowledge-chat/" + sid,
                                    data=json.dumps(body, ensure_ascii=False).encode(),

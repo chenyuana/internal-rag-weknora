@@ -52,6 +52,19 @@
 - compose 固定：`release.json` app → `weknora-app:figure-multicap-20261116`（`docker compose config` 已验证解析结果）
 - 回滚：旧二进制 `tmp/bin/WeKnora.figure-20261116`（首版图号检索）与 `weknora-app:cross-language-20261109-1355`（原始版本）
 
+## 跨语言检索 A/B（2026-11-16 追加）
+
+请求字段：`cross_language_search`（handler → QARequest → ChatManage.CrossLanguageSearch，开启后对检索 query 追加一次英译并合并候选）。
+
+| 题目 | 不开跨语言 | 开跨语言 | 说明 |
+| --- | --- | --- | --- |
+| I5（描述式找 Fig. 7.18） | 7/7 通过 | 3/3 通过 | 均返回正确 asset `75ccec5f…` |
+| P1（描述式找"生产数量-价格"图） | 3/3 通过 | 3/3 通过 | 均返回 Fig. 12.5 与 asset `af2b1410…` |
+
+结论：在当前构建（`figure-multicap-20261116`）下，这两类"无图号、按内容描述找图"的问题**不依赖跨语言开关**也能稳定命中；开跨语言同样正确，只是多一次翻译调用、耗时略增。I5 在首轮基线里那次失败（修复前构建）未再复现，按运行波动记录。
+
+P1 是临时探针（`tmp/probe-set.json`），未纳入正式题集；如果后续要覆盖"描述式找图"，可以把它（以及用户实际遇到的问法）补成正式题项。
+
 ## 结论
 
 - 公式检索 8/8：跨章节、跨中英文问法均可定位公式并正确代入（数字与书中算例不同，排除照抄）。

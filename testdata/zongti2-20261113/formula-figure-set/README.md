@@ -58,6 +58,8 @@ python scripts\formula-figure-eval.py --base http://127.0.0.1:18081/api/v1
 
 只跑部分题目用 `--only F1,I3`。结果写入 `results/`，逐题 JSON 保留完整 SSE 事件与引用。
 
+加 `--cross-language` 会置请求里的 `cross_language_search=true`（多一路英译检索），用于对比跨语言检索对结果的影响。
+
 ## 注意
 
 - 这套题假设「总体2」数据已解析完成（4052X_* 33 个文档、图片 asset 可读）。
