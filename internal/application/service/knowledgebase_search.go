@@ -198,6 +198,12 @@ func (s *knowledgeBaseService) hybridSearch(ctx context.Context,
 		return nil, apperrors.NewNotFoundError("knowledge base not found")
 	}
 
+	if recallNamedDocuments {
+		if results, handled, err := s.searchPDFPageImages(ctx, kbs, params); handled {
+			return results, err
+		}
+	}
+
 	// Over-retrieval (existing rule, preserved): 5x per-KB matchCount,
 	// floored at DefaultRetrievalTopK, capped at maxRetrievalPoolSize across
 	// the whole search.

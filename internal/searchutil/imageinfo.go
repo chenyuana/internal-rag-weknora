@@ -170,7 +170,7 @@ func EnrichSearchResultsImageInfo(
 	var chunkIDs []string
 	seen := make(map[string]bool)
 	for _, r := range results {
-		if r.ImageInfo != "" {
+		if r.ExactPageEvidence || r.ImageInfo != "" {
 			continue
 		}
 		if !seen[r.ID] {
@@ -188,7 +188,7 @@ func EnrichSearchResultsImageInfo(
 	}
 
 	for _, r := range results {
-		if r.ImageInfo != "" {
+		if r.ExactPageEvidence || r.ImageInfo != "" {
 			continue
 		}
 		if merged, ok := infoMap[r.ID]; ok {

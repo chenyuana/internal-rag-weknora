@@ -47,7 +47,7 @@ func (s *sessionService) attachRelatedImages(ctx context.Context, refs []*types.
 	byKnowledge := make(map[string][]*types.Chunk)
 	failed := make(map[string]bool)
 	for _, ref := range refs {
-		if ref == nil || ref.KnowledgeID == "" || ref.ChunkType == "web_search" {
+		if ref == nil || ref.ExactPageEvidence || ref.KnowledgeID == "" || ref.ChunkType == "web_search" {
 			continue
 		}
 		wanted := referencedFigureNumbers(ref.Content)

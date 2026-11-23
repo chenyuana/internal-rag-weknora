@@ -25,6 +25,13 @@ type InternalRAGChunk struct {
 	ContentType         string   `json:"content_type"`
 }
 
+// PDFPageMap records printed labels by one-based physical page. Labels may repeat.
+type PDFPageMap struct {
+	PageCount int               `json:"page_count"`
+	Labels    map[string]string `json:"labels"`
+	Method    string            `json:"method"`
+}
+
 // InternalRAGImportRequest is the stable wire contract used by the bridge.
 type InternalRAGImportRequest struct {
 	SchemaVersion        string             `json:"schema_version"`
@@ -35,6 +42,7 @@ type InternalRAGImportRequest struct {
 	NormalizedTextSHA256 string             `json:"normalized_text_sha256"`
 	ParserName           string             `json:"parser_name"`
 	ParserVersion        string             `json:"parser_version"`
+	PDFPageMap           *PDFPageMap        `json:"pdf_page_map,omitempty"`
 	DryRun               bool               `json:"dry_run"`
 	Chunks               []InternalRAGChunk `json:"chunks" binding:"required,min=1"`
 }

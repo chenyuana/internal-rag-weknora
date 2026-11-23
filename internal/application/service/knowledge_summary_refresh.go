@@ -91,6 +91,19 @@ func enqueueSummaryRefresh(
 	if knowledge == nil || knowledge.SummaryStatus == "" || knowledge.SummaryStatus == types.SummaryStatusNone {
 		return nil
 	}
+	return enqueueStandaloneSummary(ctx, repo, taskEnqueuer, kbReader, tracker, knowledge)
+}
+
+// enqueueStandaloneSummary generates a summary from stored chunks without
+// adding a subtasks count to the document's parsing lifecycle.
+func enqueueStandaloneSummary(
+	ctx context.Context,
+	repo interfaces.KnowledgeRepository,
+	taskEnqueuer interfaces.TaskEnqueuer,
+	kbReader summaryKnowledgeBaseReader,
+	tracker SpanTracker,
+	knowledge *types.Knowledge,
+) error {
 	markFailed := func() {
 		if repo != nil {
 			_ = repo.UpdateKnowledgeColumn(ctx, knowledge.ID, "summary_status", types.SummaryStatusFailed)
@@ -129,7 +142,9 @@ func enqueueSummaryRefresh(
 	}
 	task := asynq.NewTask(types.TypeSummaryGeneration, payloadBytes,
 		asynq.Queue(types.QueueSummary), asynq.MaxRetry(3), asynq.Timeout(30*time.Minute))
-	_ = repo.UpdateKnowledgeColumn(ctx, knowledge.ID, "summary_status", types.SummaryStatusPending)
+	if err := repo.UpdateKnowledgeColumn(ctx, knowledge.ID, "summary_status", types.SummaryStatusPending); err != nil {
+		return err
+	}
 	if _, err = taskEnqueuer.Enqueue(task); err != nil {
 		markFailed()
 		return err

@@ -150,6 +150,7 @@ func (st SearchTargets) ContainsKB(kbID string) bool {
 // SearchResult represents the search result
 type SearchResult struct {
 	ExactFigureEvidence bool `json:"-" gorm:"-"`
+	ExactPageEvidence   bool `json:"-" gorm:"-"`
 	// RelatedImages are source figures explicitly named by this text result.
 	RelatedImages []RelatedImage `json:"related_images,omitempty" gorm:"-"`
 	// ID

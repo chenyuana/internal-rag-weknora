@@ -153,6 +153,16 @@ func NewKnowledgeSearchTool(
 	}
 }
 
+type knowledgeSearchQuestionKey struct{}
+
+// WithKnowledgeSearchQuestion preserves a source-specific user request through tool query rewriting.
+func WithKnowledgeSearchQuestion(ctx context.Context, question string) context.Context {
+	if searchutil.MatchPDFPageImageRequest(question) == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, knowledgeSearchQuestionKey{}, question)
+}
+
 // Execute executes the knowledge search tool
 func (t *KnowledgeSearchTool) Execute(ctx context.Context, args json.RawMessage) (*types.ToolResult, error) {
 	logger.Infof(ctx, "[Tool][KnowledgeSearch] Execute started")
@@ -215,6 +225,10 @@ func (t *KnowledgeSearchTool) Execute(ctx context.Context, args json.RawMessage)
 
 	// Parse query parameter
 	queries := input.Queries
+	pageQuestion, _ := ctx.Value(knowledgeSearchQuestionKey{}).(string)
+	if pageQuestion != "" {
+		queries = []string{pageQuestion}
+	}
 
 	// Validate: query must be provided
 	if len(queries) == 0 {
@@ -298,7 +312,7 @@ func (t *KnowledgeSearchTool) Execute(ctx context.Context, args json.RawMessage)
 	// Variable to hold results through reranking and MMR stages
 	var filteredResults []*searchResultWithMeta
 
-	if t.rerankModel != nil && len(deduplicatedBeforeRerank) > 0 && rerankQuery != "" {
+	if pageQuestion == "" && t.rerankModel != nil && len(deduplicatedBeforeRerank) > 0 && rerankQuery != "" {
 		logger.Infof(ctx, "[Tool][KnowledgeSearch] Applying rerank, input: %d results, threshold: %.2f, queries: %v",
 			len(deduplicatedBeforeRerank), t.rerankThreshold(), queries)
 		rerankedResults, err := t.rerankResults(ctx, rerankQuery, deduplicatedBeforeRerank)
@@ -317,7 +331,7 @@ func (t *KnowledgeSearchTool) Execute(ctx context.Context, args json.RawMessage)
 
 	// Apply MMR (Maximal Marginal Relevance) to reduce redundancy and improve diversity
 	// Note: composite scoring is already applied inside rerankResults
-	if len(filteredResults) > 0 {
+	if pageQuestion == "" && len(filteredResults) > 0 {
 		// Calculate k for MMR: use min(len(results), max(1, topK))
 		mmrK := len(filteredResults)
 		if topK > 0 && mmrK > topK {

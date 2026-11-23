@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"time"
 
+	"github.com/Tencent/WeKnora/internal/logger"
 	"github.com/Tencent/WeKnora/internal/types"
 	"github.com/google/uuid"
 )
@@ -61,6 +63,23 @@ func (s *knowledgeService) ImportInternalRAG(ctx context.Context, kbID string, p
 	if existing != nil && existing.ParseStatus == types.ParseStatusCompleted && payload.NormalizedTextSHA256 != "" {
 		meta, _ := existing.Metadata.Map()
 		if current, _ := meta["internal_rag_normalized_text_sha256"].(string); current == payload.NormalizedTextSHA256 {
+			// A re-send can backfill location metadata without rebuilding indexes.
+			if !payload.DryRun && payload.PDFPageMap != nil && payload.SourceSHA256 != "" &&
+				meta["internal_rag_source_sha256"] == payload.SourceSHA256 {
+				pageMap := internalRAGJSON(payload.PDFPageMap)
+				pageMapMetadata, err := pageMap.Map()
+				if err != nil {
+					return nil, err
+				}
+				if !reflect.DeepEqual(meta["internal_rag_pdf_page_map"], pageMapMetadata) {
+					meta["internal_rag_pdf_page_map"] = pageMapMetadata
+					if err := s.repo.UpdateKnowledgeColumns(ctx, existing.ID, map[string]interface{}{
+						"metadata": internalRAGJSON(meta),
+					}); err != nil {
+						return nil, err
+					}
+				}
+			}
 			return &types.InternalRAGImportResult{KnowledgeID: existing.ID, Action: "skipped", ChunkCount: len(payload.Chunks)}, nil
 		}
 	}
@@ -81,6 +100,9 @@ func (s *knowledgeService) ImportInternalRAG(ctx context.Context, kbID string, p
 		"internal_rag_parser_name":            payload.ParserName,
 		"internal_rag_parser_version":         payload.ParserVersion,
 		"internal_rag_source_path":            payload.SourcePath,
+	}
+	if payload.PDFPageMap != nil {
+		meta["internal_rag_pdf_page_map"] = payload.PDFPageMap
 	}
 	action := "created"
 	knowledge := existing
@@ -171,8 +193,12 @@ func (s *knowledgeService) ImportInternalRAG(ctx context.Context, kbID string, p
 		return nil, err
 	}
 	result := &types.InternalRAGImportResult{KnowledgeID: knowledge.ID, Action: action, ChunkCount: len(payload.Chunks)}
-	// Schedule only after external metadata is durable, so Wiki citations retain
-	// the ingestion desk's original provenance. Do not enable other postprocessors.
+	// Schedule enrichment after external chunk metadata is durable.
+	if kb.SummaryModelID != "" {
+		if err := enqueueStandaloneSummary(ctx, s.repo, s.task, s.kbService, s.tracker(), refreshed); err != nil {
+			logger.Warnf(ctx, "Document %s imported, but automatic summary scheduling failed: %v", knowledge.ID, err)
+		}
+	}
 	if err := s.enqueueInternalRAGWiki(ctx, kb, knowledge.ID); err != nil {
 		return nil, fmt.Errorf("document %s imported, but automatic Wiki scheduling failed: %w", knowledge.ID, err)
 	}
